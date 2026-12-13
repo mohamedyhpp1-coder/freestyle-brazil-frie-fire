@@ -1,26 +1,119 @@
-name: Android CI
+name: Build APK
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
-    - name: set up JDK 11
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-        cache: gradle
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Create Android project
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/freestyle/brazilff app/src/main/res/values app/src/main/res/drawable
+          if [ -f app.html ]; then cp app.html app/src/main/assets/index.html; else cp index.html app/src/main/assets/index.html; fi
+          cp MainActivity.java app/src/main/java/com/freestyle/brazilff/MainActivity.java
+          cp OverlayService.java app/src/main/java/com/freestyle/brazilff/OverlayService.java
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "FreestyleBrazilFF"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=false
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build with Gradle
-      run: ./gradlew build
+          android {
+              namespace 'com.freestyle.brazilff'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.freestyle.brazilff"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">Freestyle Brazil FF</string>
+          </resources>
+          EOF
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">#090B0F</item>
+              </style>
+          </resources>
+          EOF
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="96dp"
+              android:height="96dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#E11D48"
+                  android:pathData="M5,0h14a5,5 0 0 1 5,5v14a5,5 0 0 1 -5,5H5a5,5 0 0 1 -5,-5V5a5,5 0 0 1 5,-5z" />
+              <group
+                  android:translateX="4.8"
+                  android:translateY="4.8"
+                  android:scaleX="0.6"
+                  android:scaleY="0.6">
+                  <path
+                      android:fillColor="#FFFFFF"
+                      android:pathData="M13,2 L3,14 h9 l-1,8 L21,10 h-9 l1,-8 z" />
+              </group>
+          </vector>
+          EOF
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Freestyle-Brazil-FF-apk
+          path: app/build/outputs/apk/debug/*.apk
