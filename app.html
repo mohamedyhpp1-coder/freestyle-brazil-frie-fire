@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Freestyle Brazil FF</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Freestyle Brazil FF, an Arabic mobile-style gaming companion app with six tabs: device scan that generates in-game sensitivity values, live FPS performance meter, network ping panel, floating FPS window and fire-button designer, quick tools grid with a 10-second aim trainer, and a points league with store cards. Dark red and green theme, right-to-left. Similar to Free Fire sensitivity and booster apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@500;700;900&display=swap">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<style>
+/* Layout: one phone-width column (max 480px), sticky red header, six swappable tabs, floating ad strip + tab dock fixed to the bottom. Deliberately single dark theme. */
+:root{
+  color-scheme:dark;
+  --bg:#090b0f;
+  --panel:#12161d;
+  --panel2:#0c0f14;
+  --line:#1f2733;
+  --fg:#f3f5f9;
+  --dim:#8d97a9;
+  --red:#ff3d63;
+  --red-d:#e11d48;
+  --red-deep:#9b1235;
+  --head:#3a0c17;
+  --green:#2bf08a;
+  --green-d:#17c76b;
+  --green-ink:#052e1a;
+  --font:'Cairo','Segoe UI',Tahoma,sans-serif;
+  --num:'Orbitron','Cairo',ui-monospace,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:auto}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(130% 38% at 50% 0%, #4d1020 0%, rgba(77,16,32,0) 70%),
+    radial-gradient(80% 45% at 100% 100%, rgba(23,199,107,.24), rgba(23,199,107,0) 70%),
+    radial-gradient(55% 35% at 0% 62%, rgba(23,199,107,.12), rgba(23,199,107,0) 70%);
+  background-attachment:fixed;
+  color:var(--fg);
+  font-family:var(--font);
+  font-size:14px;
+  direction:rtl;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head);z-index:30}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.num{font-family:var(--num);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}
+svg.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* header */
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(180deg,#43101c,#33091a);border-bottom:1px solid rgba(255,61,99,.18);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.hd-in{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ff5577,#e11d48);display:grid;place-items:center;font-size:21px;color:#fff;box-shadow:0 4px 0 var(--red-deep),0 8px 18px rgba(255,61,99,.35)}
+.wm{font-family:var(--num);font-weight:900;font-size:14px;letter-spacing:.05em;direction:ltr;white-space:nowrap}
+.wm b{color:var(--green);font-weight:900}
+.pill{font-weight:700;font-size:13px;color:var(--green);padding:5px 14px;border-radius:999px;background:rgba(43,240,138,.08);border:1px solid rgba(43,240,138,.35)}
+.pill.mid{color:#ffc24d;background:rgba(255,194,77,.08);border-color:rgba(255,194,77,.4)}
+.pill.low{color:#ff7b8f;background:rgba(255,61,99,.08);border-color:rgba(255,61,99,.4)}
+
+/* page */
+.app{max-width:480px;margin:0 auto;padding-block:16px calc(176px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tab{display:none;flex-direction:column;gap:14px;animation:in .28s ease both}
+.tab.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,#141922,#10141b);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card h3 .ic{color:var(--dim)}
+.sec-t{font-weight:900;font-size:16px;margin:6px 4px 0}
+.note{color:var(--dim);font-size:12.5px;line-height:1.85;margin:0 4px}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;width:100%;border-radius:20px;padding:17px 18px;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;background:linear-gradient(180deg,#ff5a7a,#e11d48);box-shadow:0 6px 0 var(--red-deep),0 14px 26px rgba(255,61,99,.3);transition:transform .1s,box-shadow .1s,filter .2s}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:70px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:sheen 3.6s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-90px}100%{left:120%}}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-deep),0 6px 14px rgba(255,61,99,.25)}
+.btn:disabled{filter:saturate(.25) brightness(.7);cursor:default;box-shadow:0 6px 0 #4a2a31;transform:none}
+.btn:disabled::after{display:none}
+.btn.green{background:linear-gradient(180deg,#52f5a2,#1ec878);color:var(--green-ink);box-shadow:0 6px 0 #0d7a45,0 14px 26px rgba(23,199,107,.28);min-height:92px;justify-content:space-between;padding:14px 26px;font-size:22px}
+.btn.green:active{box-shadow:0 2px 0 #0d7a45}
+.btn.green span{max-width:5.2em;line-height:1.3;text-align:right}
+.btn.green .ic{font-size:26px;opacity:.7}
+
+/* scan */
+.scan{text-align:center}
+.ring{--p:0%;position:relative;width:150px;height:150px;margin:6px auto 16px;border-radius:50%;background:conic-gradient(from 0deg,rgba(43,240,138,.9) var(--p),#07100b 0);box-shadow:0 0 0 1px rgba(43,240,138,.12),0 0 34px rgba(43,240,138,.12)}
+.ring::after{content:"";position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#0b1712,#040806);box-shadow:inset 0 0 22px rgba(0,0,0,.9)}
+.ring.done{background:#050a07;box-shadow:0 0 0 1px rgba(43,240,138,.1),0 0 40px rgba(43,240,138,.18)}
+.ring.done::before{content:"";position:absolute;inset:34px;border-radius:50%;border:1px dashed rgba(43,240,138,.35);z-index:2}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-size:34px;font-weight:900;font-family:var(--num);direction:ltr;text-shadow:0 0 16px rgba(43,240,138,.45)}
+.scan-msg{font-weight:700;font-size:14px;margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0 8px;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;color:#4d5668;direction:rtl}
+.steps li i{width:17px;height:17px;border-radius:50%;border:2px solid #2a3140;flex:none}
+.steps li.cur{color:var(--fg)}
+.steps li.cur i{border-color:var(--red);box-shadow:0 0 10px rgba(255,61,99,.5)}
+.steps li.ok{color:var(--green)}
+.steps li.ok i{background:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(43,240,138,.6)}
+.grid2{direction:ltr;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel2);border:1px solid #181e29;border-radius:16px;padding:11px 8px;text-align:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.03),0 5px 0 #07090c}
+.tile small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:4px;font-family:var(--font)}
+.tile .v{font-size:21px;color:var(--green);font-family:var(--num);font-weight:900;direction:ltr;unicode-bidi:isolate}
+.sens{display:flex;flex-direction:column;gap:10px}
+.srow{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px;box-shadow:0 4px 0 #07090c}
+.srow .t{display:flex;justify-content:space-between;align-items:center;direction:ltr;font-weight:700;font-size:13.5px;font-family:var(--font)}
+.srow .t .num{font-size:19px;color:var(--green);font-weight:900}
+.bar{height:6px;border-radius:9px;background:#05070a;margin-top:9px;overflow:hidden;direction:ltr}
+.bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1fd16f,#e3b53a 70%,#ff3d4f);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* stores */
+.store{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#151a23,#10141b);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 0 #07090c}
+.store .sico{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#ff5577,#e11d48);display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 4px 0 var(--red-deep);flex:none}
+.store .sico:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
+.store .tx{flex:1;min-width:0}
+.store .tx b{display:block;font-size:18px;font-weight:900}
+.store .tx p{margin:2px 0 7px;color:var(--dim);font-size:12.5px}
+.chip{display:inline-block;font-size:12px;font-weight:700;color:var(--green);background:rgba(43,240,138,.07);border:1px solid rgba(43,240,138,.38);padding:2px 14px;border-radius:999px}
+.store .wa{flex:none;padding:9px 14px;border-radius:14px;background:#0c0f14;border:1px solid var(--line);font-weight:700;font-size:13px;color:#dfe5f0}
+.store .wa:active{background:#161c27}
+
+/* perf */
+canvas.chart{display:block;width:100%;height:130px}
+.ba{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ba .tile .v{font-size:19px}
+
+/* net */
+.srv{display:flex;flex-direction:column}
+.srv div{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid #1a212c;font-weight:600}
+.srv div:first-of-type{border-top:0}
+.srv .num{color:var(--dim);font-size:12.5px;font-weight:500}
+.srv div.best .num{color:var(--green)}
+
+/* play */
+.stage{position:relative;height:300px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#2a1346 0%,#5a1f46 38%,#c2461f 100%);border:1px solid var(--line);touch-action:none}
+.stage .floor{position:absolute;left:-20%;right:-20%;bottom:0;height:48%;background:
+  repeating-linear-gradient(90deg,rgba(255,170,90,.35) 0 1px,transparent 1px 34px),
+  repeating-linear-gradient(0deg,rgba(255,170,90,.3) 0 1px,transparent 1px 26px);
+  transform:perspective(220px) rotateX(58deg);transform-origin:50% 100%}
+.stage .hp{position:absolute;top:12px;right:14px;font-weight:700;font-size:12px;font-family:var(--num);direction:ltr;z-index:1}
+.stage .mini{position:absolute;top:34px;right:14px;width:62px;height:62px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25)}
+.joy{position:absolute;left:18px;bottom:20px;width:104px;height:104px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35)}
+.fire{position:absolute;right:28px;bottom:26px;width:var(--sz,53px);height:var(--sz,53px);border-radius:50%;background:linear-gradient(145deg,#ff5577,#e11d48);display:grid;place-items:center;color:#fff;font-size:calc(var(--sz,53px)*.5);opacity:var(--al,.9);box-shadow:0 0 0 4px rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.4);cursor:grab;touch-action:none}
+.fw{position:absolute;left:10px;top:12px;width:176px;border-radius:16px;background:rgba(10,12,17,.88);border:1px solid rgba(255,255,255,.12);overflow:hidden;z-index:3;box-shadow:0 10px 22px rgba(0,0,0,.5);touch-action:none}
+.fw-h{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#ff4268,#e11d48);padding:5px 9px;cursor:grab;direction:ltr;font-family:var(--num);font-weight:900;font-size:11px;letter-spacing:.06em;touch-action:none}
+.fw-h span{display:flex;align-items:center;gap:5px}
+.fw-h button{width:22px;height:22px;border-radius:7px;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-size:13px}
+.fw-b{padding:6px 10px 10px;direction:ltr}
+.fw-fps{font-family:var(--num);font-weight:900;font-size:30px;color:var(--green);line-height:1.1}
+.fw-fps small{font-size:10px;color:var(--dim);margin-left:3px}
+.fw canvas{display:block;width:100%;height:30px}
+.fw-st{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11px;margin-top:4px;direction:ltr}
+.fw-st .num{font-size:11px}
+.fw-st em{font-style:normal;color:var(--dim);text-align:right;font-family:var(--font);direction:rtl}
+.fw-btn{display:flex;gap:6px;margin-top:8px}
+.fw-btn button{flex:1;padding:5px 0;border-radius:10px;border:1px solid #2a3140;font-weight:700;font-size:12px;color:#c6cedc;background:#0c0f14}
+.fw-btn button.on{border-color:var(--red);color:#fff;background:rgba(255,61,99,.14)}
+.fw.min{width:92px}
+.fw.min .fw-b{padding:4px 10px 6px}
+.fw.min .fw-b>:not(.fw-fps){display:none}
+.fw.min .fw-fps{font-size:20px}
+.shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.shapes button{height:44px;border-radius:14px;background:var(--panel2);border:1px solid #1c2330;display:grid;place-items:center;font-size:19px;color:#7d889b;box-shadow:0 3px 0 #06080b}
+.shapes button.on{border-color:var(--red);color:var(--red);background:rgba(255,61,99,.1)}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:13px;color:var(--dim);margin-top:6px}
+.sl .num{color:var(--fg);font-size:12.5px}
+input[type=range]{width:100%;height:26px;margin:2px 0 2px;-webkit-appearance:none;appearance:none;background:transparent;direction:rtl}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(to left,var(--red) var(--p,50%),#2a3040 var(--p,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(to left,var(--red) var(--p,50%),#2a3040 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:#ff6a86;border:3px solid #2a0f17;box-shadow:0 0 0 1px var(--red)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ff6a86;border:3px solid #2a0f17}
+.sug{align-self:flex-start;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--green);background:rgba(43,240,138,.07);border:1px solid rgba(43,240,138,.35);border-radius:999px;padding:5px 14px;display:inline-block}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tool{min-height:92px;border-radius:18px;background:linear-gradient(180deg,#151a23,#0f131a);border:1px solid #1c2330;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px;font-weight:700;font-size:12.5px;color:#8f9aae;text-align:center;box-shadow:0 5px 0 #06080b;line-height:1.35;transition:transform .1s}
+.tool .ic{font-size:21px}
+.tool:active{transform:translateY(3px);box-shadow:0 2px 0 #06080b}
+.tool.on{color:var(--green);border-color:rgba(43,240,138,.5);background:linear-gradient(180deg,#10261d,#0c1a14);box-shadow:0 5px 0 #06301c,0 0 18px rgba(43,240,138,.1)}
+#aim{display:block;width:100%;height:190px;border-radius:14px;background:#04060a;border:1px solid #151b25;touch-action:none;cursor:crosshair}
+.aimh{display:flex;align-items:center;gap:8px}
+.aimh i{width:12px;height:12px;border-radius:4px;background:var(--green);box-shadow:0 0 10px rgba(43,240,138,.6)}
+
+/* league */
+.lb{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:15px;background:var(--panel2);border:1px solid #171d28;font-weight:700}
+.lrow .rk{width:20px;text-align:center;color:var(--dim);font-size:14px}
+.lrow .nm{flex:1;font-family:var(--num);font-weight:700;font-size:14px;direction:ltr;text-align:right}
+.lrow .pt{font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:baseline}
+.lrow .pt .num{color:var(--green);font-size:15px}
+.lrow.me{border-color:var(--green);background:rgba(43,240,138,.07)}
+.lrow.me .nm{font-family:var(--font);font-size:16px;font-weight:900;direction:rtl;text-align:right}
+.rep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rep .tile small{font-size:12px}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.dock-in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.adb{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-radius:14px;background:rgba(14,17,23,.92);border:1px solid #1d2430;font-size:12px;color:var(--dim)}
+.adb b{background:var(--red-d);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;font-family:var(--num);letter-spacing:.04em}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px;border-radius:22px;background:rgba(13,16,22,.95);border:1px solid #1d2430;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:16px;color:#7f8a9d;font-size:11px;font-weight:600}
+.nav button .ic{font-size:21px}
+.nav button.on{background:linear-gradient(180deg,#3d1420,#2d1018);color:#ff4d6d;font-weight:900;box-shadow:inset 0 0 0 1px rgba(255,61,99,.25)}
+
+.toast{position:fixed;left:50%;bottom:calc(162px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:50;background:#fff;color:#12151b;font-weight:700;font-size:13.5px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.adx{position:fixed;inset:0;z-index:60;background:rgba(5,6,9,.9);display:none;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.adx.on{display:flex}
+.adx-in{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.adx-in p{margin:0;color:var(--dim);font-size:13px}
+.adx-box{height:300px;border-radius:22px;border:1px solid #3a1a26;background:linear-gradient(180deg,#2a0f1c,#16101a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:19px;font-weight:900}
+.adx-box .ic{font-size:26px}
+.adx .btn{font-size:17px}
+
+.xh{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:15;pointer-events:none;display:none}
+.xh.on{display:block}
+.xh::before,.xh::after{content:"";position:absolute;background:#2bf08a;box-shadow:0 0 6px #2bf08a}
+.xh::before{left:12px;top:0;width:2px;height:26px}
+.xh::after{top:12px;left:0;height:2px;width:26px}
+.gt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:19;background:rgba(10,12,17,.9);border:1px solid rgba(43,240,138,.4);color:var(--green);padding:3px 14px;border-radius:999px;font-size:12px;display:none}
+.gt.on{display:block}
+.abw{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));background:#090b0f;background-image:radial-gradient(120% 40% at 50% 0%,#4d1020,rgba(77,16,32,0) 70%)}
+.abw.on{display:flex}
+.abw-in{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.abw-ico{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;font-size:40px;color:#fff;background:linear-gradient(145deg,#ff5577,#e11d48);box-shadow:0 6px 0 var(--red-deep),0 14px 30px rgba(255,61,99,.35)}
+.abw h2{margin:6px 0 0;font-size:24px;font-weight:900}
+.abw p{margin:0;color:var(--dim);line-height:1.9;font-size:14px}
+.abw ol{margin:0;padding:0 20px 0 0;text-align:right;color:#cfd6e3;line-height:2;font-size:13.5px;align-self:stretch}
+.abw .demo{font-size:12px;font-weight:700;color:#ffc24d;border:1px solid rgba(255,194,77,.4);background:rgba(255,194,77,.08);padding:3px 14px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.btn::after{animation:none}.tab{animation:none}.bar b{transition:none}}
+</style>
+</head>
+<body>
+
+
+<header class="hd"><div class="hd-in">
+  <div class="brand"><div class="logo"><i data-i="zap"></i></div><div class="wm">FREESTYLE BRAZIL <b>FF</b></div></div>
+  <div class="pill" id="tierPill">جهازك قوي</div>
+</div></header>
+
+<main class="app">
+
+<!-- scan -->
+<section class="tab on" id="tab-scan">
+  <div class="card scan">
+    <div class="ring done" id="ring"><div class="pct" id="pct">100%</div></div>
+    <p class="scan-msg" id="scanMsg">3/3 تم الفحص وتوليد الحساسية بنجاح!</p>
+    <ul class="steps" id="steps">
+      <li class="ok"><i></i><span>قراءة مواصفات الجهاز</span></li>
+      <li class="ok"><i></i><span>تحليل الشاشة واللمس</span></li>
+      <li class="ok"><i></i><span>توليد الحساسية</span></li>
+    </ul>
+  </div>
+  <button class="btn" id="rescan">إعادة الفحص <i data-i="zap"></i></button>
+  <div id="result" style="display:flex;flex-direction:column;gap:14px">
+    <div class="grid2">
+      <div class="tile"><small>Screen Size</small><div class="v" id="dScreen">360x800</div></div>
+      <div class="tile"><small>Estimated DPI</small><div class="v" id="dDpi">480</div></div>
+      <div class="tile"><small>Pixel Ratio</small><div class="v" id="dRatio">3x</div></div>
+      <div class="tile"><small>Device Tier</small><div class="v" id="dTier">High</div></div>
+      <div class="tile"><small>RAM (approx)</small><div class="v" id="dRam">8 GB</div></div>
+      <div class="tile"><small>CPU Cores</small><div class="v" id="dCpu">8</div></div>
+    </div>
+    <div class="sens" id="sens"></div>
+    <p class="note">الأرقام دي مقترحة حسب مواصفات جهازك. فري فاير مبيسمحش لأي تطبيق يغيّر إعداداته، فاكتبها بنفسك في إعدادات الحساسية جوه اللعبة.</p>
+    <div id="scanStore"></div>
+  </div>
+</section>
+
+<!-- performance -->
+<section class="tab" id="tab-perf">
+  <div class="card"><h3><i data-i="gauge"></i>الفريمات لحظة بلحظة</h3><canvas class="chart" id="cPerf"></canvas></div>
+  <button class="btn" id="boost">تعزيز اللعب <i data-i="zap"></i></button>
+  <div class="card"><h3>ملف اللعب</h3>
+    <div class="ba">
+      <div class="tile"><small>عدم الإزعاج</small><div class="v" id="baB">—</div></div>
+      <div class="tile"><small>الشاشة</small><div class="v" id="baA">—</div></div>
+      <div class="tile"><small>الصوت</small><div class="v" id="baI">—</div></div>
+    </div>
+  </div>
+  <p class="note">الرسم فوق هو سرعة عرض الصفحة نفسها على جهازك، مش فريمات اللعبة. زر التعزيز بيفعّل عدم الإزعاج وإبقاء الشاشة شغالة ورفع الصوت، وبعدها شغّل اللعبة من تبويب الأدوات.</p>
+</section>
+
+<!-- network -->
+<section class="tab" id="tab-net">
+  <div class="card"><canvas class="chart" id="cNet" style="height:110px"></canvas></div>
+  <div class="ba">
+    <div class="tile"><small>التذبذب</small><div class="v" id="nJit">6.2 ms</div></div>
+    <div class="tile"><small>فقد الحزم</small><div class="v" id="nLoss">0.5%</div></div>
+    <div class="tile"><small>إشارة الواي فاي</small><div class="v" id="nSig">-46</div></div>
+  </div>
+  <div class="card"><h3>أفضل سيرفر</h3>
+    <div class="srv">
+      <div><span>الشرق الأوسط</span><span class="num" id="s1">27 ms</span></div>
+      <div><span>أوروبا</span><span class="num" id="s2">75 ms</span></div>
+      <div><span>آسيا</span><span class="num" id="s3">122 ms</span></div>
+    </div>
+  </div>
+  <p class="note" id="netNote"></p>
+  <button class="btn green" id="netBoost"><span>تعزيز الشبكة</span><i data-i="wifi"></i></button>
+</section>
+
+<!-- play -->
+<section class="tab" id="tab-play">
+  <div class="stage" id="stage">
+    <div class="hp">HP 100</div><div class="mini"></div><div class="floor"></div><div class="joy"></div>
+    <div class="fire" id="fire"></div>
+    <div class="fw" id="fw">
+      <div class="fw-h" id="fwH"><span><i data-i="zap"></i>BRAZIL FF</span><button id="fwMin" aria-label="تصغير"><i data-i="minus"></i></button></div>
+      <div class="fw-b">
+        <div class="fw-fps"><span id="pFps">55</span><small>FPS</small></div>
+        <canvas id="cMini"></canvas>
+        <div class="fw-st"><span class="num" id="pPing">26 ms</span><em>البنج</em><span class="num" id="pHeat">40.2°</span><em>الحرارة</em></div>
+        <div class="fw-btn"><button id="fwAuto">تنبيه</button><button id="fwBoost">تعزيز</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">هنا معاينة للشكل. الأرقام فيها حقيقية: الفريمات للصفحة، والبنج من اتصالك، والحرارة من بطارية الجهاز. الكروس هير وشريط الوقت والحرارة بيظهروا فوق أي لعبة من تبويب الأدوات بعد ما تمنح إذن العرض فوق التطبيقات. زر الضرب هنا للتجربة بس.</p>
+  <div class="card"><h3>شكل زر الضرب</h3>
+    <div class="shapes" id="shapes">
+      <button data-s="head" aria-label="رأس"><i data-i="smile"></i></button>
+      <button data-s="flame" aria-label="لهب"><i data-i="flame"></i></button>
+      <button data-s="zap" aria-label="صاعقة"><i data-i="zap"></i></button>
+      <button data-s="target" aria-label="تصويب" class="on"><i data-i="target"></i></button>
+    </div>
+    <div class="sl"><span class="num" id="szV">53px</span><span>الحجم</span></div>
+    <input type="range" id="sz" min="40" max="100" value="53" aria-label="الحجم">
+    <div class="sl"><span class="num" id="alV">90%</span><span>الشفافية</span></div>
+    <input type="range" id="al" min="30" max="100" value="90" aria-label="الشفافية">
+    <span class="sug" id="sug">المقترح لجهازك: 52px</span>
+  </div>
+</section>
+
+<!-- tools -->
+<section class="tab" id="tab-tools">
+  <div class="tools" id="toolGrid"></div>
+  <div class="card"><div class="aimh" style="margin-bottom:12px"><i></i><h3 style="margin:0">تدريب تصويب سريع</h3></div>
+    <canvas id="aim"></canvas>
+    <button class="btn" id="aimGo" style="margin-top:14px">ابدأ 10 ثواني</button>
+  </div>
+  <div class="card"><h3>اختبار مانع الإعلانات</h3>
+    <p class="note" style="margin:0 0 12px">التطبيق بيتوقف لو في مانع إعلانات شغال. اضغط تشوف الشاشة اللي هتظهر للمستخدم.</p>
+    <button class="btn green" id="abTest" style="min-height:64px;font-size:18px;padding:12px 22px"><span style="max-width:none">شاهد شاشة الحظر</span><i data-i="shield"></i></button>
+  </div>
+</section>
+
+<!-- league -->
+<section class="tab" id="tab-league">
+  <div class="card">
+    <div class="lb" id="lb"></div>
+    <button class="btn green" id="join" style="margin-top:14px"><span>انضم للدوري مجاناً</span><i data-i="trophy"></i></button>
+    <p class="note" style="margin-top:12px">الاشتراك مجاني دائماً. النقاط من تدريب التصويب في الأدوات، وبتتراجع قبل إعلان الفايزين. غير تابع لشركة Garena.</p>
+  </div>
+  <div class="sec-t">المتاجر</div>
+  <div id="stores" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="card"><h3>تقرير الأسبوع للمتجر</h3>
+    <div class="rep">
+      <div class="tile"><small>مشاهدات</small><div class="v" id="rV">3</div></div>
+      <div class="tile"><small>ضغطات</small><div class="v" id="rC">0</div></div>
+      <div class="tile"><small>مشتركين</small><div class="v">128</div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="abw" id="abw" role="alertdialog" aria-labelledby="abwT"><div class="abw-in">
+  <span class="demo" id="abwDemo" hidden>اختبار فقط</span>
+  <div class="abw-ico"><i data-i="shield"></i></div>
+  <h2 id="abwT">مانع الإعلانات شغال</h2>
+  <p>Freestyle Brazil FF مجاني ويعتمد على الإعلانات. التطبيق بيتوقف طول ما مانع الإعلانات شغال.</p>
+  <ol><li>اقفل مانع الإعلانات أو الـ DNS الخاص لهذا الموقع.</li><li>ارجع هنا واضغط أعد المحاولة.</li></ol>
+  <button class="btn" id="abwBtn">أعد المحاولة</button>
+</div></div>
+<div class="xh" id="xh"></div>
+<div class="gt num" id="gt">00:00</div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="adx" id="adx"><div class="adx-in">
+  <p>إعلان قبل النتيجة (محاكاة)</p>
+  <div class="adx-box"><i data-i="zap"></i>مساحة إعلان تجريبية</div>
+  <button class="btn" id="adClose" disabled>إغلاق بعد 3</button>
+</div></div>
+
+<div class="dock"><div class="dock-in">
+  <div class="adb"><b>AD</b><span>مساحة بانر AdMob (توضيحي)</span></div>
+  <nav class="nav" id="nav">
+    <button data-t="scan" class="on"><i data-i="scan"></i>الفحص</button>
+    <button data-t="perf"><i data-i="gauge"></i>الأداء</button>
+    <button data-t="net"><i data-i="wifi"></i>الشبكة</button>
+    <button data-t="play"><i data-i="gamepad"></i>اللعب</button>
+    <button data-t="tools"><i data-i="sliders"></i>الأدوات</button>
+    <button data-t="league"><i data-i="trophy"></i>الدوري</button>
+  </nav>
+</div></div>
+
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const P={
+ zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+ scan:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+ wifi:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/>',
+ gamepad:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/>',
+ sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ bell:'<path d="M8.7 3A6 6 0 0 1 18 8c0 2.69.77 4.65 1.71 6M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7M10.3 21a1.94 1.94 0 0 0 3.4 0M2 2l20 20"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+ rec:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+ camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+ send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+ vib:'<path d="m2 8 2 2-2 2 2 2-2 2M22 8l-2 2 2 2-2 2 2 2"/><rect x="8" y="5" width="8" height="14" rx="1"/>',
+ vol:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+ therm:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+ save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>',
+ smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ minus:'<path d="M5 12h14"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+ chip:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+$$('[data-i]').forEach(e=>e.outerHTML=ic(e.dataset.i));
+
+const store={
+  get(k,d){try{const v=localStorage.getItem('medoff:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('medoff:'+k,JSON.stringify(v))}catch(e){}}
+};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- tabs ---------- */
+const TABS=['scan','perf','net','play','tools','league'];
+function show(t,fromHash){
+  if(!TABS.includes(t))t='scan';
+  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(!fromHash){try{history.replaceState(null,'','#'+t)}catch(e){}}
+  window.scrollTo(0,0);
+  if(t==='perf')drawPerf();if(t==='net')drawNet();if(t==='play')drawMini();if(t==='tools')drawAim();
+  if(t==='league'){V.views++;store.set('views',V.views);renderLeague()}
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+
+/* ---------- state ---------- */
+const V={views:store.get('views',3),clicks:store.get('clicks',0),joined:store.get('joined',false),points:store.get('points',0),
+  shape:store.get('shape','target'),size:store.get('size',53),alpha:store.get('alpha',90),tools:store.get('tools',{dnd:1,edge:1,backup:1,heat:1})};
+
+/* ---------- device info ---------- */
+const dpr=window.devicePixelRatio||1, W0=Math.round(screen.width||360), H0=Math.round(screen.height||800);
+const NA=window.Native||null;
+function nat(fn,...a){try{return NA?NA[fn](...a):null}catch(e){return null}}
+function ninfo(){try{return NA?JSON.parse(NA.info()):null}catch(e){return null}}
+let NI=ninfo();
+const mem=NI&&NI.ramTotal?Math.round(NI.ramTotal/1024):(navigator.deviceMemory||0), cores=navigator.hardwareConcurrency||4;
+const tier=(mem>=6||cores>=8)?'high':(mem>=4||cores>=6)?'mid':'low';
+const TL={high:['High','جهازك قوي',''],mid:['Mid','جهازك متوسط','mid'],low:['Low','جهازك ضعيف','low']}[tier];
+$('#dScreen').textContent=W0+'x'+H0;
+$('#dDpi').textContent=Math.round(dpr*160);
+$('#dRatio').textContent=(Math.round(dpr*10)/10)+'x';
+$('#dTier').textContent=TL[0];
+$('#dRam').textContent=mem?mem+' GB':'~4 GB';
+$('#dCpu').textContent=cores;
+const pill=$('#tierPill');pill.textContent=TL[1];pill.className='pill '+TL[2];
+const sug=Math.round(clamp(46+dpr*2,48,64));
+$('#sug').textContent='المقترح لجهازك: '+sug+'px';
+
+/* ---------- sensitivity ---------- */
+const SENS=[['General',185],['Red Dot',190],['2x Scope',178],['4x Scope',171],['Sniper Scope',135],['Free Look',165]];
+const K={high:1,mid:.92,low:.84}[tier];
+let sens=store.get('sens',null)||SENS.map(([n,v])=>[n,Math.round(v*K)]);
+function renderSens(){
+  $('#sens').innerHTML=sens.map(([n,v])=>`<div class="srow"><div class="t"><span>${n}</span><span class="num">${v} / 200</span></div><div class="bar"><b style="width:${v/2}%"></b></div></div>`).join('')+
+  `<div class="srow"><div class="t"><span>HUD Mode</span><span class="num">${tier==='high'?3:2} Fingers</span></div></div>`;
+}
+renderSens();
+
+/* ---------- stores ---------- */
+const STORES=[
+ {id:'star',name:'متجر النجم',desc:'شحن جواهر بأرخص سعر',tag:'شحن',icon:'zap',badge:'متجر الأسبوع'},
+ {id:'pro',name:'ProGear',desc:'إكسسوارات جيمنج وأذرع',tag:'إكسسوار',icon:'target'},
+ {id:'zone',name:'موبايل زون',desc:'موبايلات مناسبة للألعاب',tag:'موبايلات',icon:'target'}];
+function storeCard(s,withBadge){
+  return `<div class="store"><button class="sico" data-st="${s.id}" aria-label="${s.name}">${ic(s.icon)}</button>
+  <div class="tx">${withBadge&&s.badge?`<span class="chip" style="margin-bottom:6px">${s.badge}</span>`:''}<b>${s.name}</b><p>${s.desc}</p>${withBadge?'':`<span class="chip">${s.tag}</span>`}</div>
+  <button class="wa" data-st="${s.id}">واتساب</button></div>`;
+}
+$('#scanStore').innerHTML=storeCard(STORES[0],true).replace('<p>'+STORES[0].desc+'</p>','<p>'+STORES[0].desc+'</p>');
+$('#stores').innerHTML=STORES.map(s=>storeCard(s,false)).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;
+  V.clicks++;store.set('clicks',V.clicks);$('#rC').textContent=V.clicks;toast('تم تسجيل الضغطة للمتجر');
+});
+$('#rV').textContent=V.views;$('#rC').textContent=V.clicks;
+
+/* ---------- scan flow ---------- */
+let scanning=false;
+const ring=$('#ring');
+function setSteps(cur,allDone){
+  $$('#steps li').forEach((li,i)=>{li.className=allDone||i<cur?'ok':i===cur?'cur':''});
+}
+function finishScan(){
+  scanning=false;
+  ring.classList.add('done');ring.style.removeProperty('--p');$('#pct').textContent='100%';
+  setSteps(3,true);$('#scanMsg').textContent='3/3 تم الفحص وتوليد الحساسية بنجاح!';
+  $('#rescan').disabled=false;$('#result').style.display='flex';
+  renderSens();toast('تم توليد الحساسية بنجاح');
+}
+function openAd(){
+  const ad=$('#adx'),cb=$('#adClose');let n=3;
+  ad.classList.add('on');cb.disabled=true;cb.textContent='إغلاق بعد '+n;
+  const iv=setInterval(()=>{n--;if(n>0){cb.textContent='إغلاق بعد '+n}else{clearInterval(iv);cb.disabled=false;cb.textContent='إغلاق'}},1000);
+}
+$('#adClose').addEventListener('click',()=>{$('#adx').classList.remove('on');finishScan()});
+$('#rescan').addEventListener('click',()=>{
+  if(scanning)return;scanning=true;
+  $('#rescan').disabled=true;$('#result').style.display='none';
+  ring.classList.remove('done');
+  sens=SENS.map(([n,v])=>[n,clamp(Math.round(v*K+rnd(-6,4)),90,200)]);store.set('sens',sens);
+  let p=0;const msgs=['1/3 قراءة مواصفات الجهاز','2/3 تحليل الشاشة واللمس','3/3 توليد الحساسية'];
+  const iv=setInterval(()=>{
+    p+=2.2;if(p>=100)p=100;
+    const cur=Math.min(2,Math.floor(p/33.4));
+    ring.style.setProperty('--p',p+'%');$('#pct').textContent=Math.round(p)+'%';
+    $('#scanMsg').textContent=msgs[cur];setSteps(cur,false);
+    if(p>=100){clearInterval(iv);setSteps(3,true);setTimeout(openAd,250)}
+  },70);
+});
+
+/* ---------- charts ---------- */
+function line(cv,data,o){
+  const r=cv.getBoundingClientRect();if(!r.width)return;
+  const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  const w=r.width,h=r.height,pad=o.pad??4,n=data.length;
+  const mn=o.min,mx=o.max,X=i=>pad+i*(w-pad*2)/(n-1),Y=v=>h-pad-(clamp(v,mn,mx)-mn)/(mx-mn)*(h-pad*2);
+  if(o.grid){c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=1;for(let i=1;i<4;i++){const y=h*i/4;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,o.fill1);g.addColorStop(1,o.fill2);
+  c.beginPath();data.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));
+  c.lineTo(X(n-1),h);c.lineTo(X(0),h);c.closePath();c.fillStyle=g;c.fill();
+  c.beginPath();data.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));
+  c.strokeStyle=o.color;c.lineWidth=o.lw||2.2;c.lineJoin='round';c.stroke();
+  c.beginPath();c.arc(X(n-1),Y(data[n-1]),3.2,0,7);c.fillStyle=o.color;c.fill();
+}
+/* perf: real FPS from requestAnimationFrame */
+const perf=[];for(let i=0;i<40;i++){perf.push(i<5?8:clamp(46+Math.sin(i/2.3)*7+rnd(-4,4),30,62))}
+function drawPerf(){line($('#cPerf'),perf,{min:0,max:Math.max(70,...perf)+5,color:'#2bf08a',fill1:'rgba(43,240,138,.28)',fill2:'rgba(43,240,138,0)',grid:true})}
+let fr=0,lt=performance.now(),live=false;
+function loop(t){fr++;if(t-lt>=1000){const f=Math.round(fr*1000/(t-lt));fr=0;lt=t;live=true;perf.push(f);perf.shift();if($('#tab-perf').classList.contains('on'))drawPerf()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+/* ---------- game profile (real in the Android app) ---------- */
+$('#boost').addEventListener('click',()=>{
+  if(!NA){toast('ملف اللعب بيشتغل فعلاً في تطبيق الأندرويد');return}
+  const d=nat('setDnd',true);nat('keepOn',true);const v=nat('maxVolume');
+  $('#baB').textContent=d==='ok'?'✓':'✗';$('#baA').textContent='✓';$('#baI').textContent=v==='ok'?'✓':'✗';
+  toast(d==='perm'?'فعّل إذن عدم الإزعاج من الإعدادات وارجع للتطبيق':'تم تفعيل ملف اللعب');
+  V.tools.dnd=d==='ok'?1:0;V.tools.keepon=1;renderTools();
+});
+
+/* ---------- network: real round-trip times in the app, estimates in the preview ---------- */
+const EP=['https://dynamodb.me-south-1.amazonaws.com/','https://dynamodb.eu-west-1.amazonaws.com/','https://dynamodb.ap-southeast-1.amazonaws.com/'];
+const net={ping:[],mode:'init',bad:0,warm:false,res:[],hist:[],last:[null,null,null],busy:false};
+for(let i=0;i<40;i++)net.ping.push(27+rnd(-3,5));
+function drawNet(){line($('#cNet'),net.ping,{min:10,max:Math.max(50,...net.ping)+10,color:'#ff4668',fill1:'rgba(255,61,99,.22)',fill2:'rgba(255,61,99,0)',grid:true,lw:2})}
+async function rtt(u){const t=performance.now();try{await fetch(u+'?_='+Date.now(),{mode:'no-cors',cache:'no-store'});return performance.now()-t}catch(e){return null}}
+function renderNet(){
+  const L=net.last;
+  ['s1','s2','s3'].forEach((id,i)=>{$('#'+id).textContent=L[i]==null?'—':Math.round(L[i])+' ms'});
+  let bi=-1;L.forEach((x,i)=>{if(x!=null&&(bi<0||x<L[bi]))bi=i});
+  $$('.srv div').forEach((d,i)=>d.classList.toggle('best',i===bi));
+  const h=net.hist;let j=0;if(h.length>1){for(let i=1;i<h.length;i++)j+=Math.abs(h[i]-h[i-1]);j/=h.length-1}
+  const lost=net.res.filter(x=>!x).length,loss=net.res.length?lost/net.res.length*100:0;
+  $('#nJit').textContent=j.toFixed(1)+' ms';$('#nLoss').textContent=loss.toFixed(1)+'%';
+  $('#nSig').textContent=NI&&NI.rssi>-120?NI.rssi:'--';
+  $('#netNote').textContent=net.mode==='real'?'القياسات حقيقية من اتصالك الحالي وبتتحدث كل ثانيتين ونص.':'في المعاينة دي الأرقام تقريبية. في تطبيق الأندرويد بتتقاس فعلاً من اتصالك.';
+  if($('#tab-net').classList.contains('on'))drawNet();
+}
+async function netRound(){
+  if(net.busy)return;net.busy=true;
+  try{
+    if(NA){const x=ninfo();if(x)NI=x}
+    const r=await Promise.all(EP.map(rtt));
+    const ok=r.filter(v=>v!==null);
+    if(ok.length){
+      net.mode='real';
+      if(!net.warm){net.warm=true;return}
+      const best=Math.min(...ok);
+      net.res.push(1);net.hist.push(best);net.ping.push(best);net.ping.shift();net.last=r;
+    }else{
+      if(net.mode==='real')net.res.push(0);
+      else if(++net.bad>=2)net.mode='sim';
+      if(net.mode==='sim'){const p=27+rnd(-2.5,3.5);net.ping.push(p);net.ping.shift();net.hist.push(p);net.last=[p,p+48+rnd(-2,2),p+95+rnd(-2,2)];net.res.push(1)}
+    }
+    net.res=net.res.slice(-20);net.hist=net.hist.slice(-12);
+    renderNet();
+  }finally{net.busy=false}
+}
+$('#netBoost').addEventListener('click',async()=>{
+  toast('جاري قياس السيرفرات...');
+  net.busy=false;await netRound();
+  const names=['الشرق الأوسط','أوروبا','آسيا'],v=net.last;let bi=-1;
+  v.forEach((x,i)=>{if(x!=null&&(bi<0||x<v[bi]))bi=i});
+  toast(net.mode==='real'&&bi>=0?'أسرع سيرفر: '+names[bi]+' ('+Math.round(v[bi])+' ms)':'القياس الحقيقي بيشتغل في تطبيق الأندرويد');
+});
+setInterval(netRound,2500);netRound();
+
+/* ---------- play ---------- */
+const mini=[];for(let i=0;i<30;i++)mini.push(55+Math.sin(i/1.6)*4+rnd(-2,2));
+function drawMini(){line($('#cMini'),mini,{min:40,max:66,color:'#2bf08a',fill1:'rgba(43,240,138,.0)',fill2:'rgba(43,240,138,0)',lw:1.8,pad:2})}
+let heat=40.2;
+setInterval(()=>{
+  const f=live?perf[perf.length-1]:Math.round(55+rnd(-3,3));
+  mini.push(f);mini.shift();
+  if(NI&&NI.temp>0)heat=NI.temp;else heat=clamp(heat+rnd(-.25,.3),38,46);
+  $('#pFps').textContent=f;$('#pHeat').textContent=heat.toFixed(1)+'°';
+  $('#pPing').textContent=Math.round(net.ping[net.ping.length-1])+' ms';
+  if($('#tab-play').classList.contains('on'))drawMini();
+},900);
+$('#fwBoost').addEventListener('click',()=>$('#boost').click());
+$('#fwAuto').addEventListener('click',()=>setTool('heat',!V.tools.heat));
+$('#fwMin').addEventListener('click',e=>{e.stopPropagation();$('#fw').classList.toggle('min')});
+function drag(el,handle,box){
+  let sx,sy,ox,oy,on=false;
+  handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;handle.setPointerCapture(e.pointerId);el.style.right='auto';el.style.bottom='auto';el.style.left=ox+'px';el.style.top=oy+'px'});
+  handle.addEventListener('pointermove',e=>{if(!on)return;const b=box.getBoundingClientRect();el.style.left=clamp(ox+e.clientX-sx,0,b.width-el.offsetWidth)+'px';el.style.top=clamp(oy+e.clientY-sy,0,b.height-el.offsetHeight)+'px'});
+  const end=()=>{on=false};handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+}
+drag($('#fw'),$('#fwH'),$('#stage'));drag($('#fire'),$('#fire'),$('#stage'));
+function applyFire(){
+  const f=$('#fire');f.style.setProperty('--sz',V.size+'px');f.style.setProperty('--al',V.alpha/100);
+  f.innerHTML=ic(V.shape);
+  $$('#shapes button').forEach(b=>b.classList.toggle('on',b.dataset.s===V.shape));
+  $('#szV').textContent=V.size+'px';$('#alV').textContent=V.alpha+'%';
+  const s=$('#sz'),a=$('#al');s.value=V.size;a.value=V.alpha;
+  s.style.setProperty('--p',((V.size-40)/60*100)+'%');a.style.setProperty('--p',((V.alpha-30)/70*100)+'%');
+}
+$('#shapes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.shape=b.dataset.s;store.set('shape',V.shape);applyFire()});
+$('#sz').addEventListener('input',e=>{V.size=+e.target.value;store.set('size',V.size);applyFire()});
+$('#al').addEventListener('input',e=>{V.alpha=+e.target.value;store.set('alpha',V.alpha);applyFire()});
+applyFire();
+
+/* ---------- tools ---------- */
+const TOOLS=[
+ ['dnd','عدم الإزعاج','bell','t'],['keepon','إبقاء الشاشة شغالة','sun','t'],['launch','تشغيل اللعبة','gamepad','a'],
+ ['shot','لقطة شاشة','camera','a'],['ram','حالة الرام','chip','a'],['haptic','اختبار الاهتزاز','vib','a'],
+ ['sound','رفع الصوت للآخر','vol','a'],['xh','كروس هير عائم','target','t'],['time','شريط الوقت والحرارة','clock','t'],
+ ['backup','نسخ احتياطي للحساسية','save','a'],['heat','تنبيه الحرارة','therm','t'],['share','مشاركة كارت','share','a']];
+V.tools={};
+function renderTools(){
+  $('#toolGrid').innerHTML=TOOLS.map(([k,l,i])=>`<button class="tool${V.tools[k]?' on':''}" data-k="${k}">${ic(i)}<span>${l}</span></button>`).join('');
+  $('#xh').classList.toggle('on',!NA&&!!V.tools.xh);
+  $('#fwAuto').classList.toggle('on',!!V.tools.heat);
+}
+let gtI=null,gtS=0,wl=null;
+function gameTimer(on){
+  const g=$('#gt');clearInterval(gtI);
+  if(on){gtS=0;g.classList.add('on');g.textContent='00:00';gtI=setInterval(()=>{gtS++;g.textContent=String(Math.floor(gtS/60)).padStart(2,'0')+':'+String(gtS%60).padStart(2,'0')},1000)}else g.classList.remove('on');
+}
+async function wake(on){try{if(on){wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){}}
+function copy(text,ok,bad){
+  const done=()=>toast(ok);
+  const fb=()=>{try{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const r=document.execCommand('copy');t.remove();toast(r?ok:bad)}catch(e){toast(bad)}};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+function setTool(k,on){
+  const def=TOOLS.find(t=>t[0]===k);let r='ok';
+  if(NA){
+    if(k==='dnd')r=nat('setDnd',on);
+    else if(k==='keepon')nat('keepOn',on);
+    else if(k==='xh')r=nat('overlay','xh',on,30);
+    else if(k==='time')r=nat('overlay','info',on,0);
+    else if(k==='heat')nat('heatAlert',on);
+  }else{
+    if(k==='time')gameTimer(on);
+    else if(k==='keepon')wake(on);
+    else if(k!=='xh'){toast('متاح في تطبيق الأندرويد');return false}
+  }
+  if(r==='perm'){toast(k==='dnd'?'فعّل إذن عدم الإزعاج من الإعدادات وارجع للتطبيق':'فعّل إذن العرض فوق التطبيقات من الإعدادات وارجع للتطبيق');return false}
+  V.tools[k]=on?1:0;renderTools();toast(def[1]+': '+(on?'شغال':'متوقف'));return true;
+}
+function doAction(k){
+  if(k==='launch'){const r=nat('launchGame');toast(!NA?'متاح في تطبيق الأندرويد':r==='ok'?'تم فتح فري فاير':'فري فاير مش متثبت على الجهاز')}
+  else if(k==='shot'){if(!NA)toast('متاح في تطبيق الأندرويد');else nat('screenshot')}
+  else if(k==='ram'){const x=NA?ninfo():null;if(x)toast('الرام المتاح '+(x.ramAvail/1024).toFixed(1)+' GB من '+(x.ramTotal/1024).toFixed(1)+' GB');else toast(navigator.deviceMemory?'رام الجهاز التقريبي '+navigator.deviceMemory+' GB':'متاح في تطبيق الأندرويد')}
+  else if(k==='haptic'){if(NA)nat('vibrate',200);else if(navigator.vibrate)navigator.vibrate(200);else toast('الجهاز مش بيدعم الاهتزاز هنا')}
+  else if(k==='sound'){const r=nat('maxVolume');toast(r==='ok'?'تم رفع صوت الميديا للآخر':'متاح في تطبيق الأندرويد')}
+  else if(k==='backup'){store.set('sens',sens);toast('تم حفظ نسخة احتياطية للحساسية')}
+  else if(k==='share'){const t='Freestyle Brazil FF | '+sens.map(s=>s[0]+' '+s[1]).join(' | ');if(NA)nat('share',t);else copy(t,'تم نسخ كارت الحساسية','تعذر النسخ، حاول مرة ثانية')}
+}
+$('#toolGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.tool');if(!b)return;const k=b.dataset.k,def=TOOLS.find(t=>t[0]===k);
+  if(def[3]==='t')setTool(k,!V.tools[k]);else doAction(k);
+});
+renderTools();
+
+/* aim trainer */
+const aimC=$('#aim');let aim={on:false,score:0,left:10,t:null,x:0,y:0,r:20,iv:null,best:store.get('best',0)};
+function drawAim(){
+  const r=aimC.getBoundingClientRect();if(!r.width)return;
+  const d=Math.min(devicePixelRatio||1,2);aimC.width=Math.round(r.width*d);aimC.height=Math.round(r.height*d);
+  const c=aimC.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  c.fillStyle='#04060a';c.fillRect(0,0,r.width,r.height);
+  c.strokeStyle='rgba(255,255,255,.04)';for(let x=0;x<r.width;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,r.height);c.stroke()}
+  if(aim.on){
+    [[1,'#ff3d63'],[.66,'#fff'],[.33,'#ff3d63']].forEach(([k,col])=>{c.beginPath();c.arc(aim.x,aim.y,aim.r*k,0,7);c.fillStyle=col;c.fill()});
+    c.fillStyle='#2bf08a';c.font='700 14px Orbitron, sans-serif';c.textAlign='left';c.fillText(String(aim.score),12,22);
+  }else{
+    c.fillStyle='#4d5668';c.font='600 13px Cairo, sans-serif';c.textAlign='center';
+    c.fillText(aim.best?'أفضل نتيجة: '+aim.best+' ضربة':'اضغط ابدأ وأصب الأهداف',r.width/2,r.height/2+4);
+  }
+}
+function spawn(){const r=aimC.getBoundingClientRect();aim.r=rnd(15,24);aim.x=rnd(aim.r+6,r.width-aim.r-6);aim.y=rnd(aim.r+6,r.height-aim.r-6)}
+aimC.addEventListener('pointerdown',e=>{
+  if(!aim.on)return;const r=aimC.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(Math.hypot(x-aim.x,y-aim.y)<=aim.r+6){aim.score++;spawn();drawAim()}
+});
+$('#aimGo').addEventListener('click',()=>{
+  if(aim.on)return;const btn=$('#aimGo');
+  aim.on=true;aim.score=0;aim.left=10;spawn();drawAim();btn.disabled=true;btn.textContent='باقي '+aim.left;
+  aim.iv=setInterval(()=>{
+    aim.left--;btn.textContent='باقي '+aim.left;
+    if(aim.left<=0){
+      clearInterval(aim.iv);aim.on=false;btn.disabled=false;btn.textContent='ابدأ 10 ثواني';
+      const sc=aim.score;if(sc>aim.best){aim.best=sc;store.set('best',sc)}
+      if(V.joined){V.points+=sc*10;store.set('points',V.points);toast('النتيجة '+sc+' ضربة، أضيفت '+(sc*10)+' نقطة للدوري')}
+      else toast('النتيجة '+sc+' ضربة. انضم للدوري عشان تتحسب نقاطك');
+      drawAim();
+    }
+  },1000);
+});
+
+/* ---------- league ---------- */
+const BOTS=[['ProSniper',300],['Reda_FF',260],['Nour',220],['Mostafa7',180],['Shadow',140]];
+function renderLeague(){
+  const rows=BOTS.map(([n,p])=>({n,p,me:false}));
+  if(V.joined)rows.push({n:'أنت',p:V.points,me:true});
+  rows.sort((a,b)=>b.p-a.p);
+  $('#lb').innerHTML=rows.map((r,i)=>`<div class="lrow${r.me?' me':''}"><span class="rk num">${i+1}</span><span class="nm">${r.n}</span><span class="pt"><span class="num">${r.p}</span>نقطة</span></div>`).join('');
+  const j=$('#join');
+  j.innerHTML=V.joined?`<span>خروج من الدوري</span>${ic('trophy')}`:`<span>انضم للدوري مجاناً</span>${ic('trophy')}`;
+  $('#rV').textContent=V.views;
+}
+$('#join').addEventListener('click',()=>{
+  V.joined=!V.joined;if(!V.joined)V.points=0;store.set('joined',V.joined);store.set('points',V.points);
+  renderLeague();toast(V.joined?'انضممت. العب تدريب التصويب من الأدوات':'خرجت من الدوري');
+});
+renderLeague();
+
+/* ---------- ad blocker wall ---------- */
+const abw=$('#abw');let abDemo=false;
+function baited(){return new Promise(res=>{
+  const b=document.createElement('div');b.className='adsbox ad-banner ad-placement textads banner-ads pub_300x250 adsbygoogle';
+  b.style.cssText='position:absolute;left:-999px;top:-999px;width:10px;height:10px';b.innerHTML='&nbsp;';document.body.appendChild(b);
+  setTimeout(()=>{const cs=getComputedStyle(b);const hit=b.offsetHeight===0||cs.display==='none'||cs.visibility==='hidden';b.remove();res(hit)},300);
+})}
+function wall(on,demo){
+  abDemo=!!demo;abw.classList.toggle('on',on);$('#abwDemo').hidden=!demo;
+  $('#abwBtn').textContent=demo?'إغلاق الاختبار':'أعد المحاولة';
+  document.documentElement.style.overflow=on?'hidden':'';
+}
+async function checkAds(){if(abDemo)return;wall(await baited(),false)}
+$('#abwBtn').addEventListener('click',async()=>{
+  if(abDemo){wall(false,false);return}
+  const blocked=await baited();wall(blocked,false);
+  toast(blocked?'مانع الإعلانات لسه شغال':'تمام، التطبيق اشتغل');
+});
+$('#abTest').addEventListener('click',()=>wall(true,true));
+checkAds();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAds()});
+
+addEventListener('resize',()=>{drawPerf();drawNet();drawMini();drawAim()});
+show(location.hash.slice(1)||'scan',true);
+})();
+</script>
+
+</body>
+</html>
