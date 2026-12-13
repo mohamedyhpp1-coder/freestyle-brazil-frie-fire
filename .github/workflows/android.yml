@@ -112,7 +112,21 @@ jobs:
           </vector>
           EOF
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -E -A8 "What went wrong|error:|e: " build.log | head -40 > errors.txt || true
+          { echo '### Build errors'; echo '```'; cat errors.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          msg=$(sed ':a;N;$!ba;s/\n/%0A/g' errors.txt)
+          echo "::error title=Build error::$msg"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
       - uses: actions/upload-artifact@v4
         with:
           name: Freestyle-Brazil-FF-apk
